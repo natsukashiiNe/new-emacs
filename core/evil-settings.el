@@ -24,19 +24,9 @@
     (modify-syntax-entry ?_ "w")
     (modify-syntax-entry ?- "w"))
 
-  :custom
-  ;; TODO: make it hook into my themes (light and dark)
-  ;; cursor
-  (evil-normal-state-cursor   '(box    "#990000"))
-  (evil-insert-state-cursor   '(box    "#000000"))
-  (evil-visual-state-cursor   '(box    "#0B5E30"))
-  (evil-motion-state-cursor   '(box    "#0B5E30"))
-
-  ;; ;;  (evil-visual-state-cursor  'box)
-  ;; (evil-replace-state-cursor 'box)
-  (evil-emacs-state-cursor   'box)
-
+  ;; Cursor colors per state: `exmodus/apply-non-face-vars' (themes/exmodus-faces.el).
   :config
+  (require 'evil-utils)
 
   (evil-mode 1)
   ;; KEYMAPS
@@ -78,14 +68,9 @@
   (define-key evil-visual-state-map "j" 'evil-next-visual-line)
   (define-key evil-visual-state-map "k" 'evil-previous-visual-line)
   ;; Visual block + $ needs logical EOL so each row extends to its own end.
-  (define-key evil-visual-state-map "$" 'evil-end-of-line)
-  )
+  (define-key evil-visual-state-map "$" 'evil-end-of-line))
 
 (with-eval-after-load 'evil
-  (setq evil-insert-state-cursor  '(box "#FF7F9F"))
-  (setq evil-normal-state-cursor  '(box "#FF8020"))
-  (setq evil-visual-state-cursor  '(box "#FF8020"))
-
   ;; `x' sends the deleted char to the kill-ring/clipboard by default.
   ;; Route it through the black-hole register instead.
   (evil-define-key 'normal 'global "x"
@@ -170,12 +155,6 @@ Evil-ex commands embed their own range markers (e.g. `\\='<,\\='>').")
 (use-package siege-mode
   :ensure (:host github :repo "tslilc/siege-mode")
   :demand t)
-
-(use-package evil-commentary
-  :ensure t
-  :after evil
-  :config
-  (evil-commentary-mode))
 
 (provide 'evil-settings)
 ;;; evil-settings.el ends here

@@ -17,14 +17,41 @@
 (set-face-attribute 'variable-pitch nil :font "GoMono Nerd Font-20")
 
 (defun my/theme-disable-theme ()
-  (mapc #'disable-theme (custom-available-themes) ))
+  ;; `custom-available-themes' only lists disk-backed theme files; generated
+  ;; themes (e.g. exmodus, enabled via `enable-theme' with no backing file)
+  ;; never appear there and would stay enabled forever as a stale fallback
+  ;; layer underneath whatever theme loads next. Disable what's actually
+  ;; enabled instead.
+  (mapc #'disable-theme (copy-sequence custom-enabled-themes)))
 
-(defun my/theme-reload-my-theme()
+;; `load-theme' alone never disables a previously enabled theme, so a face
+;; attribute the new theme leaves unspecified falls back to the old theme's
+;; value (still enabled) instead of its `defface' default.
+(advice-add 'load-theme :before
+            (lambda (&rest _) (my/theme-disable-theme)))
+
+(defun my/theme--generated-p (theme)
+  "Non-nil if THEME was produced by `my-theme/define-themes'.
+Such themes live only in memory (no backing *-theme.el file), so
+`load-theme' cannot be used to reload them."
+  (memq theme (mapcar (lambda (v) (intern (format "exmodus-%s" v)))
+                      (my-theme/variants))))
+
+(defun my/theme-reload-my-theme ()
+  "Reload the currently enabled theme.
+Exmodus themes (generated, no backing file) are reloaded by
+re-sourcing `exmodus-faces.el' and re-applying via `my-theme/load'.
+Any other, normal file-backed theme is reloaded the old way:
+disable everything and `load-theme' it fresh from disk."
   (interactive)
   (let ((theme (car custom-enabled-themes)))
-    (my/theme-disable-theme)
-    (add-to-list 'custom-theme-load-path (expand-file-name "themes" my-config-dir))
-    (load-theme theme t)))
+    (if (my/theme--generated-p theme)
+        (progn
+          (load-file (expand-file-name "themes/exmodus-faces.el" my-config-dir))
+          (my-theme/load "exmodus" (or my-theme/current 'light)))
+      (my/theme-disable-theme)
+      (add-to-list 'custom-theme-load-path (expand-file-name "themes" my-config-dir))
+      (load-theme theme t))))
 ;; TODO: move to INTERFACE theme (C-c u) + toggling of terminal, divish, flycheck, resizing etc.
 (keymap-set global-map "C-c R" #'my/theme-reload-my-theme)
 
