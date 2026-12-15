@@ -50,6 +50,21 @@
    ;; completion-at-point-functions chat buffers already had.
    (telega-chat-mode . (lambda () (telega-completions-setup-capf t)))))
 
+
+;; == Use monospace font for telega buffers 
+
+(defface my-telega-default
+  '((t :family "GoMono Nerd Font Mono"))
+  "Face remapped onto `default' in all telega buffers.")
+
+(defun my-telega--apply-font ()
+  "Use `my-telega-default' as the default face in telega buffers."
+  (when (string-prefix-p "telega-" (symbol-name major-mode))
+    (setq-local buffer-face-mode-face 'my-telega-default)
+    (buffer-face-mode 1)))
+
+(add-hook 'after-change-major-mode-hook #'my-telega--apply-font)
+
 ;;; Quick-access helpers
 
 (defun my/telega-send-sticker (pack-name index)
@@ -145,10 +160,12 @@ Use this to discover values for quick-access keymaps."
     (kbd "C-k") #'telega-msg-previous
     (kbd "C-j") #'telega-msg-next
 
-    (kbd "C-c RET") #'telega-chatbuf-input-send)
+    (kbd "C-c RET") #'telega-chatbuf-input-send
+    (kbd "M-RET")   #'telega-chatbuf-input-send)
 
   (evil-define-key 'insert telega-chat-mode-map
-    (kbd "C-c RET") #'telega-chatbuf-input-send))
+    (kbd "C-c RET") #'telega-chatbuf-input-send
+    (kbd "M-RET")   #'telega-chatbuf-input-send))
 
 
 (with-eval-after-load 'telega-chat
