@@ -21,7 +21,7 @@
   :hook
   (lsp-mode . flycheck-mode)
   :init
-  (defvar my/flycheck-idle-change-delay-insert 5
+  (defvar my/flycheck-idle-change-delay-insert 10
     "`flycheck-idle-change-delay' to use while in evil insert state.")
 
   (defvar-local my/flycheck--idle-change-delay-orig nil
